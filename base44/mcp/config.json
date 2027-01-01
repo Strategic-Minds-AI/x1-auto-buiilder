@@ -3,6 +3,23 @@
   "tools": {
     "functions": [
       {
+        "name": "get_system_brief",
+        "title": "Read The Operating Brief (CALL THIS FIRST)",
+        "description": "Returns the complete operating manual for this system: the data spine, every tool grouped by purpose, the four canonical build sequences, hard transport limits, non-negotiable guardrails, and known gaps. Call this before doing anything else, and again whenever you are unsure which tool to use or what a status string means. A single call replaces the need to explore.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "format": {
+              "type": "string",
+              "enum": ["markdown", "json", "compact"],
+              "description": "markdown = full human-readable brief (default). json = structured machine form. compact = short operator card."
+            }
+          }
+        },
+        "handler": "systemBrief",
+        "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
         "name": "generate_website",
         "title": "Generate Website Blueprint",
         "description": "Skip-traces a business website, benchmarks the top 5 sites in its industry, and produces an original website content blueprint with hero, services, and design tokens. Call when the user wants to create a new website project from a business URL and industry.",
