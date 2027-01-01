@@ -1,0 +1,110 @@
+{
+  "name": "CrmContact",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Contact full name"
+    },
+    "email": {
+      "type": "string",
+      "description": "Contact email address"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Contact phone number"
+    },
+    "company": {
+      "type": "string",
+      "description": "Company or business name"
+    },
+    "source": {
+      "type": "string",
+      "description": "Where this contact came from (website, referral, import)"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Free-form notes"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "new",
+        "contacted",
+        "qualified",
+        "closed"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow",
+        "green",
+        "gray"
+      ],
+      "default": "new",
+      "description": "Pipeline stage"
+    },
+    "follow_up_subject": {
+      "type": "string",
+      "description": "Subject line for the scheduled follow-up email"
+    },
+    "follow_up_body": {
+      "type": "string",
+      "description": "Hook/body content for the scheduled follow-up email"
+    },
+    "follow_up_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the follow-up email is due"
+    },
+    "follow_up_status": {
+      "type": "string",
+      "enum": [
+        "paused",
+        "scheduled",
+        "sending",
+        "sent",
+        "failed"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "paused",
+      "description": "Follow-up delivery state"
+    },
+    "last_sent_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the follow-up was last sent"
+    }
+  },
+  "required": [
+    "name",
+    "email"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

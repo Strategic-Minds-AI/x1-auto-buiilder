@@ -31,9 +31,12 @@ import Login from '@/pages/Login';
 import Register from '@/pages/Register';
 import ForgotPassword from '@/pages/ForgotPassword';
 import ResetPassword from '@/pages/ResetPassword';
+import Mfa from '@/pages/Mfa';
 import OAuthConsent from '@/pages/OAuthConsent';
 import PerformanceReport from '@/pages/PerformanceReport';
 import CRM from '@/pages/CRM';
+import AppFactory from '@/pages/AppFactory';
+import VideoStudio from '@/pages/VideoStudio';
 import AIToolLibrary from '@/pages/AIToolLibrary';
 import AgentLibrary from '@/pages/AgentLibrary';
 import AISkillsLibrary from '@/pages/AISkillsLibrary';
@@ -98,6 +101,7 @@ function App() {
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/mfa" element={<Mfa />} />
             <Route path="/oauth/consent" element={<OAuthConsent />} />
             {/* Protected */}
             <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
@@ -172,6 +176,8 @@ function App() {
                 <Route path="/gpt-control" element={<GPTControlCenter />} />
                 <Route path="/super-agent-monitor" element={<SuperAgentMonitor />} />
                 <Route path="/production-readiness-audit" element={<ProductionReadinessAudit />} />
+                <Route path="/app-factory" element={<AppFactory />} />
+                <Route path="/video-studio" element={<VideoStudio />} />
               </Route>
             </Route>
             <Route path="*" element={<PageNotFound />} />
