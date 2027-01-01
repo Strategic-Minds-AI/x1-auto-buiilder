@@ -1,0 +1,102 @@
+{
+  "name": "ExecutionJob",
+  "type": "object",
+  "properties": {
+    "job_id": {
+      "type": "string",
+      "description": "Stable job identifier"
+    },
+    "playbook_name": {
+      "type": "string",
+      "description": "Playbook this plan came from, if any"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "running",
+        "partial",
+        "completed",
+        "failed",
+        "blocked"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "yellow",
+        "green",
+        "red",
+        "pink"
+      ],
+      "default": "queued",
+      "description": "partial means it ran out of time and can be resumed"
+    },
+    "plan": {
+      "type": "object",
+      "description": "The plan that was submitted: { steps: [...] }"
+    },
+    "steps_total": {
+      "type": "number",
+      "default": 0
+    },
+    "steps_completed": {
+      "type": "number",
+      "default": 0
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "Per-step evidence: { index, op, target, ok, data, error, ms }"
+    },
+    "error": {
+      "type": "string"
+    },
+    "caller_kind": {
+      "type": "string",
+      "enum": [
+        "key",
+        "session"
+      ],
+      "description": "A key caller may never run protected steps"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "duration_ms": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "job_id",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

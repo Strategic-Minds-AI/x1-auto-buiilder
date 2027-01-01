@@ -20,6 +20,32 @@
         "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
       },
       {
+        "name": "run_plan",
+        "title": "Execute A Multi-Step Plan",
+        "description": "Runs a plan of up to 50 steps against the whole system in one call. Each step is { op, ... } where op is invoke (fn + params), read, count, create, update, or wait. Every step's evidence is persisted before the next step runs, so a failure or a timeout never loses work. Protected functions (deploy, delete, spend, customer email/SMS) are refused for API-key callers and require a signed-in admin session. Call the manifest first to see exactly which functions and entities exist. Also supports actions: manifest, resume, get_job, list_playbooks, save_playbook, run_playbook.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": ["manifest", "start", "resume", "get_job", "list_playbooks", "save_playbook", "run_playbook"],
+              "description": "manifest = list every callable function and entity. start = run a plan. resume = continue a partial job. get_job = poll. save_playbook = capture a completed job as a reusable path. run_playbook = re-run a proven path."
+            },
+            "steps": {
+              "type": "array",
+              "description": "For action=start. Ordered steps, each { op, fn?, params?, entity?, query?, data?, id?, limit?, label? }.",
+              "items": { "type": "object" }
+            },
+            "job_id": { "type": "string", "description": "For resume, get_job, or save_playbook." },
+            "name": { "type": "string", "description": "For run_playbook or save_playbook." },
+            "params": { "type": "object", "description": "For run_playbook: values that fill {{tokens}} in the stored steps." },
+            "description": { "type": "string", "description": "For save_playbook." }
+          }
+        },
+        "handler": "executor",
+        "annotations": { "read_only_hint": false, "destructive_hint": false, "idempotent_hint": false }
+      },
+      {
         "name": "generate_website",
         "title": "Generate Website Blueprint",
         "description": "Skip-traces a business website, benchmarks the top 5 sites in its industry, and produces an original website content blueprint with hero, services, and design tokens. Call when the user wants to create a new website project from a business URL and industry.",

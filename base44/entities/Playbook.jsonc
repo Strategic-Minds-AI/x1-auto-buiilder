@@ -1,0 +1,91 @@
+{
+  "name": "Playbook",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Stable playbook name, e.g. single_site_launch"
+    },
+    "description": {
+      "type": "string",
+      "description": "What this playbook accomplishes"
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "The proven plan, re-runnable with parameters"
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Parameter names this playbook expects"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "success_count": {
+      "type": "number",
+      "default": 0
+    },
+    "failure_count": {
+      "type": "number",
+      "default": 0
+    },
+    "avg_duration_ms": {
+      "type": "number"
+    },
+    "last_run_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "created_from_job": {
+      "type": "string",
+      "description": "ExecutionJob this was captured from"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "retired"
+      ],
+      "enumColors": [
+        "green",
+        "gray"
+      ],
+      "default": "active"
+    }
+  },
+  "required": [
+    "name",
+    "steps"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
