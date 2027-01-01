@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { secrets } from 'base44:runtime';
 import { deployProjectToVercel } from '../../shared/vercelDeploy.js';
+import { resolveVercelAccount } from '../../shared/vercelAccounts.js';
 
 export default async function(req) {
   try {
@@ -8,14 +9,17 @@ export default async function(req) {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const { projectIds } = await req.json();
+    const { projectIds, account } = await req.json();
     if (!Array.isArray(projectIds) || projectIds.length === 0) {
       return Response.json({ error: 'projectIds array is required' }, { status: 400 });
     }
 
-    const token = secrets.get('VERCEL_TOKEN');
-    if (!token) return Response.json({ error: 'Vercel token not configured. Set VERCEL_TOKEN in dashboard -> Secrets.' }, { status: 500 });
-    const teamId = secrets.get('VERCEL_TEAM_ID');
+    const target = resolveVercelAccount(secrets, account || 'main');
+    if (!target.configured) {
+      return Response.json({ error: 'No token configured for Vercel account "' + target.key + '". Set ' + target.tokenKey + ' in dashboard -> Secrets.' }, { status: 500 });
+    }
+    const token = target.token;
+    const teamId = target.teamId;
 
     // Load all projects in one query
     const page = await base44.entities.WebsiteProject.filter({ id: { $in: projectIds } }, { limit: projectIds.length });
