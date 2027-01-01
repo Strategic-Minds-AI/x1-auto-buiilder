@@ -107,22 +107,36 @@ export default async function(req) {
 
       // Governance tools (protected actions)
       list_pending_approvals: async () => {
-        const { items } = await base44.asServiceRole.entities.ApprovalRequest.filter({ status: 'pending' }, { sort: '-created_date', limit: 20 });
+        const { items } = await base44.asServiceRole.entities.ApprovalRequest.filter({ status: 'PENDING' }, { sort: '-created_date', limit: 20 });
         return items;
       },
 
       request_operator_approval: async (p) => {
+        // Fields must match the ApprovalRequest schema exactly — the previous
+        // shape (project_id / approval_type / options / lowercase status) was
+        // rejected on every write, so no approval was ever created.
+        const ACTION_CLASSES = [
+          'PRODUCTION_RELEASE', 'BRANCH_MERGE', 'DB_CHANGE', 'SECRET_ROTATION',
+          'DNS_CHANGE', 'PAYMENT_SPEND', 'LIVE_COMMUNICATION', 'DESTRUCTIVE_ACTION',
+          'PERMISSION_ESCALATION'
+        ];
+        const requested = String(p?.approvalType || 'PRODUCTION_RELEASE').toUpperCase();
+        const actionClass = ACTION_CLASSES.includes(requested) ? requested : 'PRODUCTION_RELEASE';
+
         return await base44.asServiceRole.entities.ApprovalRequest.create({
-          project_id: p?.projectId || '',
-          approval_type: p?.approvalType || 'release',
+          request_id: 'AR-' + Date.now().toString(36).toUpperCase(),
+          action_class: actionClass,
+          scope: p?.scope || p?.description || 'Approval requested via GPT bridge',
           description: p?.description || 'Approval requested via GPT bridge',
-          options: p?.options || [],
-          status: 'pending'
+          status: 'PENDING',
+          requested_by: 'gpt_control_bridge',
+          pipeline_run_id: p?.pipelineRunId || undefined,
+          work_packet_id: p?.workPacketId || undefined,
         });
       },
 
       get_security_findings: async () => {
-        const { items } = await base44.asServiceRole.entities.ValidationReceipt.filter({ result: 'fail' }, { sort: '-created_date', limit: 10 });
+        const { items } = await base44.asServiceRole.entities.ValidationReceipt.filter({ verdict: 'FAIL' }, { sort: '-created_date', limit: 10 });
         return items;
       }
     };

@@ -1,28 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { secrets } from 'base44:runtime';
-import { renderSiteHtml, slugify } from '../../shared/siteRenderer.js';
-
-async function deployOne(project, token, teamId) {
-  const html = renderSiteHtml(project);
-  const name = slugify(project.business_name || project.industry || 'site') + '-' + String(project.id).slice(0, 6);
-  const endpoint = 'https://api.vercel.com/v13/deployments' + (teamId ? '?teamId=' + encodeURIComponent(teamId) : '');
-  const vercelRes = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      name: name,
-      files: [{ file: 'index.html', data: html }],
-      projectSettings: { framework: null },
-      target: 'production'
-    }),
-    signal: AbortSignal.timeout(60000)
-  });
-  const data = await vercelRes.json();
-  if (!vercelRes.ok) {
-    return { projectId: project.id, status: 'error', error: 'Vercel deploy failed: ' + ((data && data.error && data.error.message) || vercelRes.status) };
-  }
-  return { projectId: project.id, status: 'success', url: data.url ? 'https://' + data.url : '', deployId: data.id || '' };
-}
+import { deployProjectToVercel } from '../../shared/vercelDeploy.js';
 
 export default async function(req) {
   try {
@@ -48,7 +26,7 @@ export default async function(req) {
     for (let i = 0; i < projects.length; i += 4) {
       const batch = projects.slice(i, i + 4);
       const batchResults = await Promise.allSettled(
-        batch.map(function (p) { return deployOne(p, token, teamId); })
+        batch.map(function (p) { return deployProjectToVercel(p, { token: token, teamId: teamId }); })
       );
       for (let j = 0; j < batchResults.length; j++) {
         const r = batchResults[j];
